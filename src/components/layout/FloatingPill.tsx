@@ -5,6 +5,7 @@ import {
   ArrowUpLeft,
   Bookmark,
   Check,
+  Layers,
 } from 'lucide-react';
 import { useConfigurator } from '../../context/ConfiguratorContext';
 
@@ -13,12 +14,18 @@ export default function FloatingPill() {
     activeChapter,
     toastMessage,
     hasSavedLook,
+    isInspectLayers,
+    toggleInspectLayers,
     saveCurrentLook,
     scrollToChapter,
   } = useConfigurator();
 
   const [justSaved, setJustSaved] = useState(false);
   const isCheckout = activeChapter === 'checkout';
+  const hasMobileDock =
+    activeChapter === 'energy' ||
+    activeChapter === 'details' ||
+    activeChapter === 'checkout';
 
   useEffect(() => {
     if (!justSaved) return;
@@ -39,9 +46,12 @@ export default function FloatingPill() {
     }
   };
 
+  // Lift cleanly above the CheckoutBar on desktop and above bottom snap docks on mobile
   const verticalOffsetClass = isCheckout
-    ? 'bottom-[96px] md:bottom-[104px]'
-    : 'bottom-5 md:bottom-6';
+    ? 'bottom-[192px] sm:bottom-[156px] lg:bottom-[104px]'
+    : hasMobileDock
+      ? 'bottom-[184px] lg:bottom-6'
+      : 'bottom-5 md:bottom-6';
 
   return (
     <>
@@ -56,7 +66,7 @@ export default function FloatingPill() {
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             role="status"
             aria-live="polite"
-            className={`pointer-events-none fixed left-4 z-40 flex max-w-[calc(100vw-180px)] items-center gap-2 rounded-full border border-white/12 bg-[#0A0A0A]/92 px-3.5 py-2 text-[11.5px] font-medium tracking-[0.01em] text-white shadow-[0_14px_34px_rgba(0,0,0,0.28)] backdrop-blur-md transition-[bottom] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:left-6 ${verticalOffsetClass}`}
+            className={`pointer-events-none fixed left-4 z-40 hidden max-w-[calc(100vw-340px)] items-center gap-2 rounded-full border border-white/12 bg-[#0A0A0A]/92 px-3.5 py-2.5 text-[11.5px] font-medium tracking-[0.01em] text-white shadow-[0_14px_34px_rgba(0,0,0,0.28)] backdrop-blur-md transition-[bottom] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:left-6 md:flex ${verticalOffsetClass}`}
           >
             <span
               className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#FF6A00]"
@@ -67,43 +77,73 @@ export default function FloatingPill() {
         )}
       </AnimatePresence>
 
-      {/* Persistent Bottom-Right Utility Pill */}
+      {/* Bottom-Right Floating Utility Controls */}
       <div
-        className={`fixed right-4 z-30 flex items-center rounded-full border border-white/12 bg-[#0A0A0A]/92 p-1 text-white shadow-[0_14px_38px_rgba(0,0,0,0.30)] backdrop-blur-md transition-[bottom] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:right-6 ${verticalOffsetClass}`}
+        className={`fixed right-3 z-30 flex items-center gap-2 transition-[bottom] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:right-6 ${verticalOffsetClass}`}
       >
+        {/* Inspect Layers Exploded-View Toggle Pill */}
         <button
           type="button"
-          onClick={handleSave}
-          aria-label="Save current sneaker configuration"
-          className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.11em] text-white/90 transition-colors hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-white/60"
+          onClick={toggleInspectLayers}
+          aria-pressed={isInspectLayers}
+          aria-label={
+            isInspectLayers
+              ? 'Collapse exploded sneaker layers view'
+              : 'Inspect exploded sneaker layers view'
+          }
+          className={`flex min-h-[40px] items-center gap-1.5 rounded-full border px-3.5 py-2 text-[10.5px] font-semibold uppercase tracking-[0.11em] shadow-[0_14px_38px_rgba(0,0,0,0.28)] backdrop-blur-md transition-all duration-200 hover:scale-[1.04] active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/75 ${
+            isInspectLayers
+              ? 'border-[#FF6A00] bg-[#141416]/95 text-white ring-1 ring-[#FF6A00]/45'
+              : 'border-white/14 bg-[#0A0A0A]/92 text-white/90 hover:border-white/35 hover:text-white'
+          }`}
         >
-          {justSaved ? (
-            <Check className="h-3.5 w-3.5 text-[#FF6A00]" strokeWidth={2.5} />
-          ) : (
-            <Bookmark
-              className="h-3.5 w-3.5"
-              strokeWidth={1.9}
-              fill={hasSavedLook ? 'currentColor' : 'none'}
-            />
-          )}
-          <span>{justSaved ? 'Saved' : 'Save'}</span>
+          <Layers
+            className={`h-3.5 w-3.5 shrink-0 transition-colors ${
+              isInspectLayers ? 'text-[#FF6A00]' : 'text-white/80'
+            }`}
+            strokeWidth={2}
+            aria-hidden="true"
+          />
+          <span className="hidden sm:inline">Inspect Layers</span>
+          <span className="sm:hidden">Layers</span>
         </button>
 
-        <span className="h-4 w-px bg-white/15" aria-hidden="true" />
+        {/* Save / Checkout Utility Pill */}
+        <div className="flex items-center rounded-full border border-white/12 bg-[#0A0A0A]/92 p-0.5 text-white shadow-[0_14px_38px_rgba(0,0,0,0.30)] backdrop-blur-md">
+          <button
+            type="button"
+            onClick={handleSave}
+            aria-label="Save current sneaker configuration"
+            className="flex min-h-[40px] min-w-[40px] items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.11em] text-white/90 transition-all duration-150 hover:scale-[1.03] hover:bg-white/10 hover:text-white active:scale-[0.96] focus:outline-none focus-visible:ring-1 focus-visible:ring-white/60"
+          >
+            {justSaved ? (
+              <Check className="h-3.5 w-3.5 text-[#FF6A00]" strokeWidth={2.5} />
+            ) : (
+              <Bookmark
+                className="h-3.5 w-3.5"
+                strokeWidth={1.9}
+                fill={hasSavedLook ? 'currentColor' : 'none'}
+              />
+            )}
+            <span className="hidden sm:inline">{justSaved ? 'Saved' : 'Save'}</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={handlePrimaryAction}
-          aria-label={isCheckout ? 'Edit customization' : 'Go to checkout'}
-          className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.11em] text-white/90 transition-colors hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-white/60"
-        >
-          <span>{isCheckout ? 'Edit' : 'Checkout'}</span>
-          {isCheckout ? (
-            <ArrowUpLeft className="h-3.5 w-3.5" strokeWidth={2} />
-          ) : (
-            <ArrowDownRight className="h-3.5 w-3.5" strokeWidth={2} />
-          )}
-        </button>
+          <span className="h-4 w-px bg-white/15" aria-hidden="true" />
+
+          <button
+            type="button"
+            onClick={handlePrimaryAction}
+            aria-label={isCheckout ? 'Edit customization' : 'Go to checkout'}
+            className="flex min-h-[40px] items-center gap-1.5 rounded-full px-3 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.11em] text-white/90 transition-all duration-150 hover:scale-[1.03] hover:bg-white/10 hover:text-white active:scale-[0.96] focus:outline-none focus-visible:ring-1 focus-visible:ring-white/60"
+          >
+            <span>{isCheckout ? 'Edit' : 'Checkout'}</span>
+            {isCheckout ? (
+              <ArrowUpLeft className="h-3.5 w-3.5" strokeWidth={2} />
+            ) : (
+              <ArrowDownRight className="h-3.5 w-3.5" strokeWidth={2} />
+            )}
+          </button>
+        </div>
       </div>
     </>
   );

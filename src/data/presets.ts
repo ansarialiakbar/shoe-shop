@@ -54,6 +54,7 @@ export interface SneakerConfig {
   detailContrast: number;
   finishGloss: number;
   selectedSize: string;
+  heelStamp: string;
 }
 
 export interface CartItem {
@@ -239,7 +240,64 @@ export const DEFAULT_CONFIG: SneakerConfig = {
   detailContrast: 80,
   finishGloss: 100,
   selectedSize: 'US 9',
+  heelStamp: '',
 };
+
+export function sanitizeHeelStamp(raw: string): string {
+  return raw
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+    .slice(0, 3);
+}
+
+/**
+ * Generates a dynamic editorial edition name from the active colorway,
+ * material, and finish sliders (e.g. "Cobalt Pulse · Matte", "Solar Flare · Gloss").
+ */
+export function computeEditionName(
+  config: Pick<
+    SneakerConfig,
+    | 'upperMaterial'
+    | 'energyPresetId'
+    | 'energyName'
+    | 'primaryColor'
+    | 'textureSheen'
+    | 'finishGloss'
+    | 'detailContrast'
+  >
+): string {
+  let colorTitle: string;
+
+  if (config.energyPresetId === 'cobalt') {
+    colorTitle = 'Cobalt Pulse';
+  } else if (config.energyPresetId === 'orange') {
+    colorTitle = 'Solar Flare';
+  } else if (config.energyPresetId === 'charcoal') {
+    colorTitle = 'Stealth Core';
+  } else {
+    const clean = config.primaryColor.toLowerCase();
+    if (clean === '#f2f3f5' || clean === '#f3f4f6') {
+      colorTitle = config.upperMaterial === 'cobalt-knit' ? 'Cobalt Pulse' : 'Glacier Launch';
+    } else if (clean === '#1255db') {
+      colorTitle = 'Cobalt Pulse';
+    } else {
+      colorTitle = config.energyName || 'Polar Edition';
+    }
+  }
+
+  let finish: string;
+  if (config.finishGloss <= 38 || config.textureSheen <= 26) {
+    finish = 'Matte';
+  } else if (config.finishGloss >= 82 && config.textureSheen >= 52) {
+    finish = 'Gloss';
+  } else if (config.energyPresetId === 'custom') {
+    finish = 'Custom';
+  } else {
+    finish = 'Satin';
+  }
+
+  return `${colorTitle} · ${finish}`;
+}
 
 export function hslToHex(h: number, s: number, l: number): string {
   const hue = ((h % 360) + 360) % 360;

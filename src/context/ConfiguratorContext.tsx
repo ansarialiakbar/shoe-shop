@@ -12,8 +12,10 @@ import {
   CHAPTERS,
   DEFAULT_CONFIG,
   ENERGY_PRESETS,
+  computeEditionName,
   hslToHex,
   nameForHue,
+  sanitizeHeelStamp,
   type CartItem,
   type ChapterId,
   type ChapterMeta,
@@ -28,6 +30,7 @@ const STORAGE_KEY_CART = 'polar_cart_v1';
 
 interface ConfiguratorContextValue {
   config: SneakerConfig;
+  editionName: string;
   activeChapter: ChapterId;
   activeChapterMeta: ChapterMeta;
   scrollProgress: number;
@@ -36,6 +39,8 @@ interface ConfiguratorContextValue {
   cartSubtotal: number;
   isCartOpen: boolean;
   isSearchOpen: boolean;
+  isInspectLayers: boolean;
+  colorChangeCount: number;
   toastMessage: string | null;
   hasSavedLook: boolean;
   selectedHue: number;
@@ -52,6 +57,9 @@ interface ConfiguratorContextValue {
     value: number
   ) => void;
   setSelectedSize: (size: string) => void;
+  setHeelStamp: (stamp: string) => void;
+  toggleInspectLayers: () => void;
+  setInspectLayers: (open: boolean) => void;
   resetConfig: () => void;
 
   addToBag: () => void;
@@ -72,7 +80,11 @@ function loadStoredConfig(): SneakerConfig {
     const raw = window.localStorage.getItem(STORAGE_KEY_LOOK);
     if (!raw) return DEFAULT_CONFIG;
     const parsed = JSON.parse(raw) as Partial<SneakerConfig>;
-    return { ...DEFAULT_CONFIG, ...parsed };
+    return {
+      ...DEFAULT_CONFIG,
+      ...parsed,
+      heelStamp: sanitizeHeelStamp(parsed.heelStamp ?? ''),
+    };
   } catch {
     return DEFAULT_CONFIG;
   }
@@ -96,6 +108,8 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>(loadStoredCart);
   const [isCartOpen, setCartOpen] = useState(false);
   const [isSearchOpen, setSearchOpen] = useState(false);
+  const [isInspectLayers, setInspectLayers] = useState(false);
+  const [colorChangeCount, setColorChangeCount] = useState(0);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [selectedHue, setSelectedHue] = useState(218);
   const [hasSavedLook, setHasSavedLook] = useState<boolean>(() => {
@@ -133,6 +147,7 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
         mudguardColor: material === 'cobalt-knit' ? '#0A2E82' : '#DDE1E9',
         eyeletsColor: material === 'cobalt-knit' ? '#0047D1' : '#18181B',
       }));
+      setColorChangeCount((c) => c + 1);
       showToast(material === 'cobalt-knit' ? 'Cobalt Knit applied' : 'White Mesh applied');
     },
     [showToast]
@@ -156,6 +171,7 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
         eyeletsColor: preset.eyeletsColor,
         upperMaterial: preset.id === 'cobalt' ? 'cobalt-knit' : prev.upperMaterial,
       }));
+      setColorChangeCount((c) => c + 1);
     },
     []
   );
@@ -175,6 +191,7 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
       heelAccentColor: complement,
       eyeletsColor: mudguard,
     }));
+    setColorChangeCount((c) => c + 1);
   }, []);
 
   const setDetailTarget = useCallback((target: DetailTargetId) => {
@@ -203,6 +220,7 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
           outsoleColor: hex,
         };
       });
+      setColorChangeCount((c) => c + 1);
       if (label) {
         showToast(`Detail set to ${label}`);
       }
@@ -225,31 +243,49 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
     setConfig((prev) => ({ ...prev, selectedSize: size }));
   }, []);
 
+  const setHeelStamp = useCallback((stamp: string) => {
+    const clean = sanitizeHeelStamp(stamp);
+    setConfig((prev) => ({ ...prev, heelStamp: clean }));
+  }, []);
+
+  const toggleInspectLayers = useCallback(() => {
+    setInspectLayers((prev) => {
+      const next = !prev;
+      showToast(next ? 'Inspecting exploded layers' : 'Layers locked together');
+      return next;
+    });
+  }, [showToast]);
+
   const resetConfig = useCallback(() => {
     setConfig(DEFAULT_CONFIG);
     setSelectedHue(218);
+    setInspectLayers(false);
+    setColorChangeCount((c) => c + 1);
     showToast('Build reset to studio default');
   }, [showToast]);
+
+  const editionName = useMemo(() => computeEditionName(config), [config]);
 
   const saveCurrentLook = useCallback(() => {
     try {
       window.localStorage.setItem(STORAGE_KEY_LOOK, JSON.stringify(config));
       setHasSavedLook(true);
-      showToast(`Saved "${config.energyName}" build`);
+      showToast(`Saved "${editionName}"`);
     } catch {
       showToast('Look ready for checkout');
     }
-  }, [config, showToast]);
+  }, [config, editionName, showToast]);
 
   const addToBag = useCallback(() => {
     const signature = [
-      config.energyName,
+      editionName,
       config.upperMaterial,
       config.primaryColor,
       config.mudguardColor,
       config.laceColor,
       config.outsoleColor,
       config.selectedSize,
+      config.heelStamp,
       config.accentIntensity,
       config.textureSheen,
       config.detailContrast,
@@ -277,8 +313,8 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
       ];
     });
     setCartOpen(true);
-    showToast(`Added ${config.energyName} (${config.selectedSize}) to bag`);
-  }, [config, showToast]);
+    showToast(`Added ${editionName} (${config.selectedSize}) to bag`);
+  }, [config, editionName, showToast]);
 
   const updateCartQuantity = useCallback((id: string, delta: number) => {
     setCart((prev) =>
@@ -325,6 +361,7 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
   const value = useMemo<ConfiguratorContextValue>(
     () => ({
       config,
+      editionName,
       activeChapter,
       activeChapterMeta,
       scrollProgress,
@@ -333,6 +370,8 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
       cartSubtotal,
       isCartOpen,
       isSearchOpen,
+      isInspectLayers,
+      colorChangeCount,
       toastMessage,
       hasSavedLook,
       selectedHue,
@@ -345,6 +384,9 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
       applyDetailSwatch,
       setSliderValue,
       setSelectedSize,
+      setHeelStamp,
+      toggleInspectLayers,
+      setInspectLayers,
       resetConfig,
       addToBag,
       updateCartQuantity,
@@ -358,6 +400,7 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
     }),
     [
       config,
+      editionName,
       activeChapter,
       activeChapterMeta,
       scrollProgress,
@@ -366,6 +409,8 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
       cartSubtotal,
       isCartOpen,
       isSearchOpen,
+      isInspectLayers,
+      colorChangeCount,
       toastMessage,
       hasSavedLook,
       selectedHue,
@@ -376,6 +421,8 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
       applyDetailSwatch,
       setSliderValue,
       setSelectedSize,
+      setHeelStamp,
+      toggleInspectLayers,
       resetConfig,
       addToBag,
       updateCartQuantity,

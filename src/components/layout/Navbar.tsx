@@ -250,7 +250,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={() => scrollToChapter('energy')}
-              className="rounded-full px-3 py-1.5 text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.12em] transition-opacity duration-200 hover:opacity-70 focus:outline-none focus-visible:ring-1 focus-visible:ring-current"
+              className="min-h-[40px] rounded-full px-3 py-1.5 text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.12em] transition-opacity duration-200 hover:opacity-70 focus:outline-none focus-visible:ring-1 focus-visible:ring-current"
             >
               Customize
             </button>
@@ -259,7 +259,7 @@ export default function Navbar() {
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="Search chapters, materials, and presets"
-              className="flex h-9 w-9 items-center justify-center rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-1 focus-visible:ring-current"
+              className="flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-1 focus-visible:ring-current"
               style={{
                 backgroundColor: isSearchOpen ? surface.hoverBg : 'transparent',
               }}
@@ -279,7 +279,7 @@ export default function Navbar() {
               type="button"
               onClick={() => setCartOpen(true)}
               aria-label={`Open shopping bag${cartCount > 0 ? `, ${cartCount} item${cartCount === 1 ? '' : 's'}` : ''}`}
-              className="relative flex h-9 w-9 items-center justify-center rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-1 focus-visible:ring-current"
+              className="relative flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-1 focus-visible:ring-current"
               onMouseEnter={(e) => {
                 e.currentTarget.style.backgroundColor = surface.hoverBg;
               }}

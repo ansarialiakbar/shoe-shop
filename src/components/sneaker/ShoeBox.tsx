@@ -1,5 +1,9 @@
 import { useId, useMemo } from 'react';
-import { getSizeConversion, type SneakerConfig } from '../../data/presets';
+import {
+  computeEditionName,
+  getSizeConversion,
+  type SneakerConfig,
+} from '../../data/presets';
 
 export interface ShoeBoxProps {
   config: SneakerConfig;
@@ -190,8 +194,9 @@ export function ShoeBoxFront({ config, className = '' }: ShoeBoxProps) {
   const rawId = useId();
   const id = useMemo(() => `boxf-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`, [rawId]);
   const conv = getSizeConversion(config.selectedSize);
-
-  const labelTitle = config.energyName.toUpperCase();
+  const editionName = computeEditionName(config);
+  const labelTitle = editionName.toUpperCase();
+  const stamp = config.heelStamp?.trim().toUpperCase().slice(0, 3) ?? '';
   const materialTag =
     config.upperMaterial === 'cobalt-knit' ? 'COBALT KNIT' : 'WHITE MESH';
 
@@ -367,8 +372,36 @@ export function ShoeBoxFront({ config, className = '' }: ShoeBoxProps) {
           fontFamily="Inter, system-ui, sans-serif"
           transform="rotate(0.75 342 322)"
         >
-          AIR-01 · STUDIO EDITION
+          {stamp ? `AIR-01 · STAMP ${stamp}` : 'AIR-01 · STUDIO EDITION'}
         </text>
+        {stamp && (
+          <g transform="rotate(0.75 342 238)">
+            <rect
+              x="298"
+              y="222"
+              width="88"
+              height="20"
+              rx="10"
+              fill="#001A5C"
+              fillOpacity={0.55}
+              stroke="#FFFFFF"
+              strokeOpacity={0.35}
+              strokeWidth="0.9"
+            />
+            <text
+              x="342"
+              y="235.5"
+              textAnchor="middle"
+              fontSize="10"
+              fontWeight="800"
+              letterSpacing="3.2"
+              fill="#FFFFFF"
+              fontFamily='"Inter Tight", Inter, system-ui, sans-serif'
+            >
+              {stamp}
+            </text>
+          </g>
+        )}
       </g>
 
       {/* Bottom Floor Edge Ambient Darkening */}
@@ -432,7 +465,7 @@ export function ShoeBoxFront({ config, className = '' }: ShoeBoxProps) {
           fill="#52525B"
           fontFamily="Inter, system-ui, sans-serif"
         >
-          {materialTag} / CUSTOM
+          {stamp ? `${materialTag} · ${stamp}` : `${materialTag} / CUSTOM`}
         </text>
 
         {/* Size Block */}

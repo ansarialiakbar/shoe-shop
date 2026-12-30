@@ -27,6 +27,17 @@
   }
 }
 
+/* Dynamic viewport height helpers with safe fallback */
+.polar-stage-h {
+  height: 100vh;
+  height: 100dvh;
+}
+
+.polar-track-h {
+  height: 620vh;
+  height: 620dvh;
+}
+
 .font-display-tight {
   font-family: 'Inter Tight', 'Inter', system-ui, sans-serif;
   font-weight: 900;
@@ -37,6 +48,23 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Hide scrollbars on horizontal snap docks */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Lightweight static SVG film grain tile for print-like color chapters */
+.polar-film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
 }
 
 /* Custom minimal editorial range slider */
@@ -59,13 +87,13 @@ input[type='range'].polar-slider::-webkit-slider-runnable-track {
 input[type='range'].polar-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   border-radius: 9999px;
   background: var(--slider-thumb, #ffffff);
   border: 1.5px solid var(--slider-thumb-ring, rgba(0, 0, 0, 0.15));
-  margin-top: -5.5px;
-  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  margin-top: -6.5px;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 
@@ -80,8 +108,8 @@ input[type='range'].polar-slider::-moz-range-track {
 }
 
 input[type='range'].polar-slider::-moz-range-thumb {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   border-radius: 9999px;
   background: var(--slider-thumb, #ffffff);
   border: 1.5px solid var(--slider-thumb-ring, rgba(0, 0, 0, 0.15));
@@ -103,11 +131,55 @@ input[type='range'].polar-slider::-moz-range-thumb {
   animation: polar-sheen 4.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
+/* Outer ring pulse on currently selected circular swatches */
+@keyframes polar-swatch-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.58;
+  }
+  70% {
+    transform: scale(1.36);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.36);
+    opacity: 0;
+  }
+}
+
+.polar-swatch-pulse {
+  animation: polar-swatch-pulse 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Diagonal sheen sweep across upper panel whenever colorway changes */
+@keyframes polar-color-sweep {
+  0% {
+    transform: translateX(-130%) skewX(-22deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(280%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.polar-color-sweep {
+  animation: polar-color-sweep 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .polar-emblem-glint {
+  .polar-emblem-glint,
+  .polar-swatch-pulse,
+  .polar-color-sweep {
     animation: none;
+  }
+  .polar-swatch-pulse {
+    display: none;
   }
 }

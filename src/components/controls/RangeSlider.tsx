@@ -60,7 +60,7 @@ export function RangeSlider({
 
   return (
     <div className={`w-full ${className}`}>
-      <div className="mb-2 flex items-baseline justify-between gap-4">
+      <div className="mb-1.5 flex items-baseline justify-between gap-4">
         <label
           htmlFor={inputId}
           className={`text-[10.5px] font-semibold uppercase tracking-[0.12em] ${styles.label}`}
@@ -75,7 +75,7 @@ export function RangeSlider({
         </span>
       </div>
 
-      <div className="relative flex h-5 items-center">
+      <div className="relative flex h-10 items-center lg:h-6">
         {/* Hairline 1px base track */}
         <span
           aria-hidden="true"
@@ -94,8 +94,9 @@ export function RangeSlider({
           min={min}
           max={max}
           value={clamped}
+          aria-label={label}
           onChange={(event) => onChange(Number(event.target.value))}
-          className="polar-slider relative z-10 h-5 w-full"
+          className="polar-slider relative z-10 h-10 w-full lg:h-6"
           style={sliderStyle}
         />
       </div>

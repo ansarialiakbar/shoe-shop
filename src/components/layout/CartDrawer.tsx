@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useConfigurator } from '../../context/ConfiguratorContext';
 import {
+  computeEditionName,
   getSizeConversion,
   MATERIAL_SWATCHES,
   type CartItem,
@@ -134,7 +135,7 @@ export default function CartDrawer() {
                 type="button"
                 onClick={() => setCartOpen(false)}
                 aria-label="Close bag"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-black/12 text-[#0A0A0A] transition-colors hover:border-black/40 hover:bg-black/5 focus:outline-none focus-visible:ring-1 focus-visible:ring-black"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-black/12 text-[#0A0A0A] transition-all duration-150 hover:scale-[1.05] hover:border-black/40 hover:bg-black/5 active:scale-[0.96] focus:outline-none focus-visible:ring-1 focus-visible:ring-black"
               >
                 <X className="h-4 w-4" strokeWidth={1.75} />
               </button>
@@ -179,6 +180,8 @@ export default function CartDrawer() {
                       <div className="mt-3 space-y-2.5">
                         {receipt.items.map((item, idx) => {
                           const conv = getSizeConversion(item.config.selectedSize);
+                          const itemEdition = computeEditionName(item.config);
+                          const stamp = item.config.heelStamp?.trim().toUpperCase();
                           return (
                             <div
                               key={`${item.id}-${idx}`}
@@ -190,8 +193,13 @@ export default function CartDrawer() {
                                   style={{ backgroundColor: item.config.primaryColor }}
                                 />
                                 <span className="truncate font-semibold">
-                                  {item.config.energyName}
+                                  {itemEdition}
                                 </span>
+                                {stamp && (
+                                  <span className="shrink-0 rounded bg-[#0A0A0A] px-1.5 py-0.5 text-[9px] font-bold tracking-[0.12em] text-white">
+                                    {stamp}
+                                  </span>
+                                )}
                                 <span className="shrink-0 text-black/45">
                                   ×{item.quantity} · {item.config.selectedSize} (EU {conv.eu})
                                 </span>
@@ -271,6 +279,8 @@ export default function CartDrawer() {
                         const materialLabel = getMaterialLabel(
                           item.config.upperMaterial
                         );
+                        const itemEdition = computeEditionName(item.config);
+                        const stamp = item.config.heelStamp?.trim().toUpperCase();
                         return (
                           <motion.article
                             key={item.id}
@@ -296,8 +306,8 @@ export default function CartDrawer() {
                               <div>
                                 <div className="flex items-start justify-between gap-2">
                                   <div className="min-w-0">
-                                    <h3 className="truncate text-[14px] font-bold tracking-[-0.01em]">
-                                      {item.config.energyName}
+                                    <h3 className="truncate text-[13.5px] font-bold tracking-[-0.01em]">
+                                      {itemEdition}
                                     </h3>
                                     <p className="mt-0.5 text-[11.5px] font-medium text-black/58">
                                       {item.config.selectedSize} · EU {conv.eu}
@@ -306,14 +316,14 @@ export default function CartDrawer() {
                                   <button
                                     type="button"
                                     onClick={() => removeFromCart(item.id)}
-                                    aria-label={`Remove ${item.config.energyName} from bag`}
-                                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-black/38 transition-colors hover:bg-black/6 hover:text-[#0A0A0A]"
+                                    aria-label={`Remove ${itemEdition} from bag`}
+                                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-black/40 transition-all duration-150 hover:scale-[1.06] hover:bg-black/6 hover:text-[#0A0A0A] active:scale-[0.95]"
                                   >
                                     <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
                                   </button>
                                 </div>
 
-                                <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-black/60">
+                                <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-black/60">
                                   <span>{materialLabel}</span>
                                   <span className="text-black/25">·</span>
                                   <span className="inline-flex items-center gap-1">
@@ -325,6 +335,14 @@ export default function CartDrawer() {
                                     />
                                     Detail
                                   </span>
+                                  {stamp && (
+                                    <>
+                                      <span className="text-black/25">·</span>
+                                      <span className="rounded bg-[#0A0A0A] px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.12em] text-white">
+                                        Stamp: {stamp}
+                                      </span>
+                                    </>
+                                  )}
                                 </div>
 
                                 <p className="tabular-nums mt-1 text-[10px] font-medium uppercase tracking-[0.06em] text-black/42">
@@ -340,21 +358,21 @@ export default function CartDrawer() {
                                   <button
                                     type="button"
                                     onClick={() => updateCartQuantity(item.id, -1)}
-                                    aria-label={`Decrease quantity of ${item.config.energyName}`}
-                                    className="flex h-7 w-7 items-center justify-center rounded-full text-black/70 transition-colors hover:bg-black/6 hover:text-[#0A0A0A]"
+                                    aria-label={`Decrease quantity of ${itemEdition}`}
+                                    className="flex h-10 w-10 items-center justify-center rounded-full text-black/70 transition-colors hover:bg-black/6 hover:text-[#0A0A0A] active:scale-[0.94]"
                                   >
-                                    <Minus className="h-3 w-3" strokeWidth={2} />
+                                    <Minus className="h-3.5 w-3.5" strokeWidth={2} />
                                   </button>
-                                  <span className="tabular-nums min-w-[24px] text-center text-[11.5px] font-semibold">
+                                  <span className="tabular-nums min-w-[22px] text-center text-[12px] font-semibold">
                                     {item.quantity}
                                   </span>
                                   <button
                                     type="button"
                                     onClick={() => updateCartQuantity(item.id, 1)}
-                                    aria-label={`Increase quantity of ${item.config.energyName}`}
-                                    className="flex h-7 w-7 items-center justify-center rounded-full text-black/70 transition-colors hover:bg-black/6 hover:text-[#0A0A0A]"
+                                    aria-label={`Increase quantity of ${itemEdition}`}
+                                    className="flex h-10 w-10 items-center justify-center rounded-full text-black/70 transition-colors hover:bg-black/6 hover:text-[#0A0A0A] active:scale-[0.94]"
                                   >
-                                    <Plus className="h-3 w-3" strokeWidth={2} />
+                                    <Plus className="h-3.5 w-3.5" strokeWidth={2} />
                                   </button>
                                 </div>
 
@@ -389,7 +407,7 @@ export default function CartDrawer() {
                     <button
                       type="button"
                       onClick={handleCheckout}
-                      className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-[#0A0A0A] px-6 py-4 text-[12px] font-semibold uppercase tracking-[0.14em] text-white transition-all duration-150 hover:bg-black/88 active:scale-[0.99]"
+                      className="mt-4 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#0A0A0A] px-6 py-4 text-[12px] font-semibold uppercase tracking-[0.14em] text-white transition-all duration-150 hover:scale-[1.02] hover:bg-black/88 active:scale-[0.96]"
                     >
                       Checkout Now
                       <ArrowRight className="h-3.5 w-3.5" />

@@ -71,6 +71,13 @@ function PolarExperience() {
     ]
   );
 
+  // Subtle film grain overlay opacity across full-bleed color chapters
+  const grainOpacity = useTransform(
+    smoothProgress,
+    [0.0, 0.09, 0.16, 0.80, 0.87, 1.0],
+    [0, 0, 0.035, 0.035, 0, 0]
+  );
+
   // Whisper-thin studio vignette subtle depth boost across dark chapters
   const vignetteOpacity = useTransform(
     smoothProgress,
@@ -114,47 +121,54 @@ function PolarExperience() {
       {/* Fixed Global Chrome */}
       <Navbar />
 
-      {/* Seamless 620vh Scroll Storytelling Track */}
-      <main ref={trackRef} className="relative h-[620vh] w-full">
-        {/* Exact Invisible Chapter Anchors (scrollable range = 520vh) */}
+      {/* Seamless 620dvh Scroll Storytelling Track */}
+      <main ref={trackRef} className="polar-track-h relative w-full">
+        {/* Exact Invisible Chapter Anchors (scrollable range = 520dvh) */}
         <div
           id="hero"
           aria-hidden="true"
           className="pointer-events-none absolute left-0 right-0 h-px"
-          style={{ top: '0vh' }}
+          style={{ top: '0dvh' }}
         />
         <div
           id="movement"
           aria-hidden="true"
           className="pointer-events-none absolute left-0 right-0 h-px"
-          style={{ top: '138vh' }}
+          style={{ top: '138dvh' }}
         />
         <div
           id="customize"
           aria-hidden="true"
           className="pointer-events-none absolute left-0 right-0 h-px"
-          style={{ top: '270vh' }}
+          style={{ top: '270dvh' }}
         />
         <div
           id="details"
           aria-hidden="true"
           className="pointer-events-none absolute left-0 right-0 h-px"
-          style={{ top: '380vh' }}
+          style={{ top: '380dvh' }}
         />
         <div
           id="checkout"
           aria-hidden="true"
-          className="pointer-events-none absolute left-0 right-0 h-[100vh]"
-          style={{ top: '520vh' }}
+          className="polar-stage-h pointer-events-none absolute left-0 right-0"
+          style={{ top: '520dvh' }}
         />
 
-        {/* Sticky Full-Viewport Interactive Stage */}
-        <div className="sticky top-0 h-screen w-full overflow-hidden">
+        {/* Sticky Full-Viewport Interactive Stage (100dvh) */}
+        <div className="polar-stage-h sticky top-0 w-full overflow-hidden">
           {/* Full-bleed color-blocking animated background */}
           <motion.div
             aria-hidden="true"
             style={{ backgroundColor }}
             className="pointer-events-none absolute inset-0"
+          />
+
+          {/* Tactile film grain overlay over Cobalt, Charcoal, and Orange chapters */}
+          <motion.div
+            aria-hidden="true"
+            style={{ opacity: grainOpacity }}
+            className="polar-film-grain pointer-events-none absolute inset-0 mix-blend-overlay"
           />
 
           {/* Subtle radial studio lighting gradient */}

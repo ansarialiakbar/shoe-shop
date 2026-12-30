@@ -27,6 +27,7 @@ export interface SneakerModelProps {
   config: SneakerConfig;
   explodeProgress?: number | MotionValue<number>;
   emblemProgress?: number | MotionValue<number>;
+  colorChangeCount?: number;
   className?: string;
   compact?: boolean;
   instanceId?: string;
@@ -38,6 +39,7 @@ export function SneakerModel({
   config,
   explodeProgress = 0,
   emblemProgress = 1,
+  colorChangeCount = 0,
   className = '',
   compact = false,
   instanceId,
@@ -119,9 +121,10 @@ export function SneakerModel({
   const emblemOpacity = useTransform(activeEmblem, [0, 0.25, 1], [0, 0.72, 1]);
 
   // Subtle floor shadow & technical exploded blueprint guide hairlines
-  const shadowOpacity = useTransform(activeExplode, [0, 1], [0.92, 0.24]);
-  const shadowScaleX = useTransform(activeExplode, [0, 1], [1, 1.08]);
+  const shadowOpacity = useTransform(activeExplode, [0, 1], [0.92, 0.22]);
+  const shadowScaleX = useTransform(activeExplode, [0, 1], [0.94, 1.16]);
   const blueprintOpacity = useTransform(activeExplode, [0, 0.18, 0.75, 1], [0, 0.08, 0.36, 0.44]);
+  const stamp = config.heelStamp?.trim().toUpperCase().slice(0, 3) ?? '';
 
   const id = (name: string) => `${safeId}-${name}`;
 
@@ -886,6 +889,23 @@ export function SneakerModel({
             fill={`url(#${id('upper-sheen')})`}
             style={{ opacity: p.sheenOpacity }}
           />
+
+          {/* Diagonal Color-Sweep Highlight triggered on colorway change (0.35s) */}
+          {!compact && colorChangeCount > 0 && (
+            <rect
+              key={`sweep-${colorChangeCount}`}
+              x="120"
+              y="110"
+              width="190"
+              height="220"
+              fill={`url(#${id('metal-glint')})`}
+              className="polar-color-sweep pointer-events-none"
+              style={{
+                transformBox: 'fill-box',
+                transformOrigin: 'center',
+              }}
+            />
+          )}
         </g>
 
         {/* Padded Ergonomic Ankle Collar Band */}
@@ -972,17 +992,46 @@ export function SneakerModel({
             strokeWidth="1.5"
             strokeLinecap="round"
           />
-          {/* Tiny reflective 3M bar on heel clip */}
-          <rect
-            x="136"
-            y="252"
-            width="16"
-            height="4"
-            rx="2"
-            fill="#FFFFFF"
-            opacity={0.78}
-            transform="rotate(-8 144 254)"
-          />
+          {/* Reflective 3M bar or live custom Heel Stamp monogram on heel clip */}
+          {stamp ? (
+            <g transform="rotate(-8 148 249)">
+              <rect
+                x="131"
+                y="239"
+                width="34"
+                height="16"
+                rx="3"
+                fill="#0A0A0A"
+                fillOpacity={0.62}
+                stroke="#FFFFFF"
+                strokeOpacity={0.35}
+                strokeWidth="0.7"
+              />
+              <text
+                x="148"
+                y="250.5"
+                textAnchor="middle"
+                fontSize="9.2"
+                fontWeight="900"
+                letterSpacing="1.1"
+                fill="#FFFFFF"
+                fontFamily='"Inter Tight", Inter, system-ui, sans-serif'
+              >
+                {stamp}
+              </text>
+            </g>
+          ) : (
+            <rect
+              x="136"
+              y="252"
+              width="16"
+              height="4"
+              rx="2"
+              fill="#FFFFFF"
+              opacity={0.78}
+              transform="rotate(-8 144 254)"
+            />
+          )}
         </motion.g>
 
         {/* Brushed Metallic Titanium / Chrome POLAR Side Emblem Badge */}
@@ -1041,16 +1090,44 @@ export function SneakerModel({
 
             {/* Crisp POLAR wordmark */}
             <text
-              x="343"
+              x={stamp ? '341' : '343'}
               y="229.2"
-              fontSize="14.5"
+              fontSize={stamp ? '12.5' : '14.5'}
               fontWeight="900"
-              letterSpacing="2.4"
+              letterSpacing={stamp ? '1.8' : '2.4'}
               fill="#111318"
               fontFamily='"Inter Tight", Inter, system-ui, sans-serif'
             >
               POLAR
             </text>
+
+            {/* Optional laser-engraved 3-char edition stamp badge */}
+            {stamp && (
+              <g>
+                <line
+                  x1="395"
+                  y1="215.5"
+                  x2="395"
+                  y2="232.5"
+                  stroke="#334155"
+                  strokeOpacity={0.45}
+                  strokeWidth="0.9"
+                />
+                <text
+                  x="411"
+                  y="227.6"
+                  textAnchor="middle"
+                  fontSize="8.8"
+                  fontWeight="800"
+                  letterSpacing="0.8"
+                  fill={p.heelClip}
+                  fontFamily="Inter, system-ui, sans-serif"
+                  className={COLOR_TRANSITION}
+                >
+                  {stamp}
+                </text>
+              </g>
+            )}
 
             {/* Corner micro-rivets */}
             <circle cx="319" cy="213" r="0.9" fill="#64748B" />
