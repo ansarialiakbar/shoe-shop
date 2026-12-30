@@ -1,0 +1,113 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --polar-studio: #ececee;
+  --polar-cobalt: #0047d1;
+  --polar-charcoal: #121212;
+  --polar-orange: #ff6a00;
+  --polar-ink: #0a0a0a;
+  --polar-frost: rgba(255, 255, 255, 0.92);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Inter', system-ui, sans-serif;
+    background-color: var(--polar-studio);
+    color: var(--polar-ink);
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+.font-display-tight {
+  font-family: 'Inter Tight', 'Inter', system-ui, sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+  line-height: 0.92;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom minimal editorial range slider */
+input[type='range'].polar-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type='range'].polar-slider:focus {
+  outline: none;
+}
+
+input[type='range'].polar-slider::-webkit-slider-runnable-track {
+  height: 1px;
+  background: transparent;
+}
+
+input[type='range'].polar-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: var(--slider-thumb, #ffffff);
+  border: 1.5px solid var(--slider-thumb-ring, rgba(0, 0, 0, 0.15));
+  margin-top: -5.5px;
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+input[type='range'].polar-slider:hover::-webkit-slider-thumb,
+input[type='range'].polar-slider:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.22);
+}
+
+input[type='range'].polar-slider::-moz-range-track {
+  height: 1px;
+  background: transparent;
+}
+
+input[type='range'].polar-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: var(--slider-thumb, #ffffff);
+  border: 1.5px solid var(--slider-thumb-ring, rgba(0, 0, 0, 0.15));
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+/* Subtle metallic glint keyframes for the POLAR emblem */
+@keyframes polar-sheen {
+  0% {
+    transform: translateX(-140%) skewX(-24deg);
+  }
+  55%,
+  100% {
+    transform: translateX(260%) skewX(-24deg);
+  }
+}
+
+.polar-emblem-glint {
+  animation: polar-sheen 4.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .polar-emblem-glint {
+    animation: none;
+  }
+}
