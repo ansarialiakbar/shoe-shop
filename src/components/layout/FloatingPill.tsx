@@ -6,6 +6,7 @@ import {
   Bookmark,
   Check,
   Layers,
+  ShoppingBag,
 } from 'lucide-react';
 import { useConfigurator } from '../../context/ConfiguratorContext';
 
@@ -15,6 +16,9 @@ export default function FloatingPill() {
     toastMessage,
     hasSavedLook,
     isInspectLayers,
+    visibleCartCount,
+    bagPulseCount,
+    setCartOpen,
     toggleInspectLayers,
     saveCurrentLook,
     scrollToChapter,
@@ -48,7 +52,7 @@ export default function FloatingPill() {
 
   // Lift cleanly above the CheckoutBar on desktop and above bottom snap docks on mobile
   const verticalOffsetClass = isCheckout
-    ? 'bottom-[192px] sm:bottom-[156px] lg:bottom-[104px]'
+    ? 'bottom-[196px] sm:bottom-[158px] lg:bottom-[104px]'
     : hasMobileDock
       ? 'bottom-[184px] lg:bottom-6'
       : 'bottom-5 md:bottom-6';
@@ -66,7 +70,9 @@ export default function FloatingPill() {
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             role="status"
             aria-live="polite"
-            className={`pointer-events-none fixed left-4 z-40 hidden max-w-[calc(100vw-340px)] items-center gap-2 rounded-full border border-white/12 bg-[#0A0A0A]/92 px-3.5 py-2.5 text-[11.5px] font-medium tracking-[0.01em] text-white shadow-[0_14px_34px_rgba(0,0,0,0.28)] backdrop-blur-md transition-[bottom] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:left-6 md:flex ${verticalOffsetClass}`}
+            className={`pointer-events-none fixed left-4 z-40 max-w-[calc(100vw-260px)] items-center gap-2 rounded-full border border-white/12 bg-[#0A0A0A]/92 px-3.5 py-2.5 text-[11.5px] font-medium tracking-[0.01em] text-white shadow-[0_14px_34px_rgba(0,0,0,0.28)] backdrop-blur-md transition-[bottom] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:left-6 sm:flex ${
+              hasMobileDock ? 'hidden' : 'flex'
+            } ${verticalOffsetClass}`}
           >
             <span
               className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#FF6A00]"
@@ -77,7 +83,7 @@ export default function FloatingPill() {
         )}
       </AnimatePresence>
 
-      {/* Bottom-Right Floating Utility Controls */}
+      {/* Bottom-Right Floating Utility Controls + Bag Drop Target */}
       <div
         className={`fixed right-3 z-30 flex items-center gap-2 transition-[bottom] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:right-6 ${verticalOffsetClass}`}
       >
@@ -91,7 +97,7 @@ export default function FloatingPill() {
               ? 'Collapse exploded sneaker layers view'
               : 'Inspect exploded sneaker layers view'
           }
-          className={`flex min-h-[40px] items-center gap-1.5 rounded-full border px-3.5 py-2 text-[10.5px] font-semibold uppercase tracking-[0.11em] shadow-[0_14px_38px_rgba(0,0,0,0.28)] backdrop-blur-md transition-all duration-200 hover:scale-[1.04] active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/75 ${
+          className={`flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 py-2 text-[10.5px] font-semibold uppercase tracking-[0.11em] shadow-[0_14px_38px_rgba(0,0,0,0.28)] backdrop-blur-md transition-all duration-200 hover:scale-[1.04] active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/75 ${
             isInspectLayers
               ? 'border-[#FF6A00] bg-[#141416]/95 text-white ring-1 ring-[#FF6A00]/45'
               : 'border-white/14 bg-[#0A0A0A]/92 text-white/90 hover:border-white/35 hover:text-white'
@@ -144,6 +150,41 @@ export default function FloatingPill() {
             )}
           </button>
         </div>
+
+        {/* Floating Shopping Bag Target Dock (primary landing spot for top-to-bottom drop) */}
+        <motion.button
+          type="button"
+          data-bag-target="floating"
+          key={`float-bag-${bagPulseCount}`}
+          initial={bagPulseCount > 0 ? { scale: 1 } : false}
+          animate={
+            bagPulseCount > 0 ? { scale: [1, 1.35, 0.92, 1] } : undefined
+          }
+          transition={{ duration: 0.44, ease: [0.22, 1, 0.36, 1] }}
+          onClick={() => setCartOpen(true)}
+          aria-label={`Open shopping bag${visibleCartCount > 0 ? `, ${visibleCartCount} item${visibleCartCount === 1 ? '' : 's'}` : ''}`}
+          className={`relative flex h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full border shadow-[0_14px_38px_rgba(0,0,0,0.34)] backdrop-blur-md transition-colors hover:scale-[1.06] active:scale-[0.94] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A00] ${
+            bagPulseCount > 0
+              ? 'border-[#FF6A00]/80 bg-[#0A0A0A] text-white'
+              : 'border-white/16 bg-[#0A0A0A]/95 text-white hover:border-white/40'
+          }`}
+        >
+          <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.9} />
+          <AnimatePresence mode="popLayout">
+            {visibleCartCount > 0 && (
+              <motion.span
+                key={`badge-${visibleCartCount}`}
+                initial={{ scale: 0.4, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.4, opacity: 0 }}
+                transition={{ type: 'spring', stiffness: 520, damping: 24 }}
+                className="tabular-nums absolute -right-1 -top-1 flex h-[19px] min-w-[19px] items-center justify-center rounded-full bg-[#FF6A00] px-1 text-[10px] font-bold leading-none text-white shadow-sm"
+              >
+                {visibleCartCount > 99 ? '99+' : visibleCartCount}
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </motion.button>
       </div>
     </>
   );

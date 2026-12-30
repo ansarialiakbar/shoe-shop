@@ -117,7 +117,7 @@ export function ChooseYourEnergy({
       {/* Top-left: Monumental headline + live dynamic edition name readout */}
       <motion.div
         style={{ opacity, x: titleX, y: titleY }}
-        className="absolute left-5 top-[78px] will-change-transform sm:left-8 lg:left-12 lg:top-24"
+        className="absolute left-5 top-[134px] will-change-transform sm:left-8 lg:left-12 lg:top-[136px]"
       >
         <h2 className="font-display-tight text-[clamp(2.05rem,6.2vw,5.75rem)] leading-[0.88] tracking-[-0.03em] text-white">
           <span className="block">CHOOSE YOUR</span>
@@ -141,7 +141,7 @@ export function ChooseYourEnergy({
       {/* Desktop Top-Right: 3 large circular energy preset dots */}
       <motion.div
         style={{ opacity, x: rightX }}
-        className={`absolute right-12 top-24 hidden flex-col items-end will-change-transform lg:flex ${interactiveClass}`}
+        className={`absolute right-12 top-[136px] hidden flex-col items-end will-change-transform lg:flex ${interactiveClass}`}
       >
         <span className="mb-2.5 text-[10px] font-medium uppercase tracking-[0.2em] text-white/45">
           Signature Presets

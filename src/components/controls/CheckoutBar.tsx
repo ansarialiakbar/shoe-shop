@@ -1,14 +1,20 @@
 import { ShoppingBag } from 'lucide-react';
 import { useConfigurator } from '../../context/ConfiguratorContext';
-import { BASE_PRICE, MATERIAL_SWATCHES, SIZES } from '../../data/presets';
+import { MATERIAL_SWATCHES, SIZES } from '../../data/presets';
 
 export interface CheckoutBarProps {
   className?: string;
 }
 
 export function CheckoutBar({ className = '' }: CheckoutBarProps) {
-  const { config, editionName, setSelectedSize, setHeelStamp, addToBag } =
-    useConfigurator();
+  const {
+    config,
+    activeShoe,
+    editionName,
+    setSelectedSize,
+    setHeelStamp,
+    addToBag,
+  } = useConfigurator();
   const materialLabel =
     MATERIAL_SWATCHES.find((m) => m.id === config.upperMaterial)?.label ??
     'White Mesh';
@@ -36,7 +42,7 @@ export function CheckoutBar({ className = '' }: CheckoutBarProps) {
                 aria-pressed={isSelected}
                 aria-label={`Select size ${size}`}
                 onClick={() => setSelectedSize(size)}
-                className={`min-h-[40px] min-w-[46px] shrink-0 snap-start whitespace-nowrap rounded-full border px-3 text-[11px] font-semibold tracking-[0.03em] tabular-nums transition-all duration-150 hover:scale-[1.06] active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-1 focus-visible:ring-offset-[#ECECEE] lg:px-2.5 xl:px-3.5 ${
+                className={`min-h-[44px] min-w-[46px] shrink-0 snap-start whitespace-nowrap rounded-full border px-3 text-[11px] font-semibold tracking-[0.03em] tabular-nums transition-all duration-150 hover:scale-[1.06] active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-1 focus-visible:ring-offset-[#ECECEE] lg:min-h-[40px] lg:px-2.5 xl:px-3.5 ${
                   isSelected
                     ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white'
                     : 'border-black/20 bg-transparent text-[#0A0A0A] hover:border-black/60'
@@ -79,9 +85,9 @@ export function CheckoutBar({ className = '' }: CheckoutBarProps) {
                   style={{ backgroundColor: config.outsoleColor }}
                 />
               </div>
-              <div className="min-w-0 max-w-[168px] xl:max-w-[210px]">
+              <div className="min-w-0 max-w-[168px] xl:max-w-[220px]">
                 <p className="truncate text-[11.5px] font-bold uppercase tracking-[0.05em] leading-tight text-[#0A0A0A]">
-                  {editionName}
+                  {activeShoe.shortName} · {editionName}
                 </p>
                 <p className="truncate text-[9.5px] font-medium uppercase tracking-[0.12em] text-black/50">
                   {materialLabel} · {config.selectedSize}
@@ -90,17 +96,17 @@ export function CheckoutBar({ className = '' }: CheckoutBarProps) {
               </div>
             </div>
 
-            {/* Price */}
+            {/* Dynamic Model Price */}
             <span className="shrink-0 tabular-nums text-[15px] font-bold tracking-[-0.02em] text-[#0A0A0A] sm:text-[16px]">
-              ${BASE_PRICE.toFixed(2)}
+              ${activeShoe.price.toFixed(2)}
             </span>
           </div>
 
-          {/* Primary CTA with magnetic hover/press feedback */}
+          {/* Primary CTA: triggers curved top-to-bottom flying drop into bag */}
           <button
             type="button"
-            onClick={addToBag}
-            aria-label={`Add ${editionName} size ${config.selectedSize} to bag`}
+            onClick={() => addToBag({ openDrawer: false })}
+            aria-label={`Add ${activeShoe.name} ${editionName} size ${config.selectedSize} to bag`}
             className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#0A0A0A] px-6 text-[11px] font-bold uppercase tracking-[0.14em] text-white transition-transform duration-150 ease-out hover:scale-[1.06] hover:bg-[#1E1E22] active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#ECECEE] sm:w-auto lg:px-5 xl:px-7"
           >
             <ShoppingBag className="h-3.5 w-3.5 stroke-[2.2]" aria-hidden="true" />

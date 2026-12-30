@@ -17,7 +17,7 @@ export function YoursToWear({
   scrollYProgress,
   isActive = true,
 }: YoursToWearProps) {
-  const { config, editionName } = useConfigurator();
+  const { config, activeShoe, editionName } = useConfigurator();
   const prefersReducedMotion = useReducedMotion();
 
   const opacity = useTransform(scrollYProgress, [0.83, 0.89, 1], [0, 1, 1]);
@@ -43,19 +43,19 @@ export function YoursToWear({
       {/* Top-center: Monumental headline & single-line live edition summary */}
       <motion.header
         style={{ opacity, x: headerX, y: headerY }}
-        className="flex flex-col items-center px-6 pt-[72px] text-center will-change-transform md:pt-[84px]"
+        className="flex flex-col items-center px-6 pt-[130px] text-center will-change-transform md:pt-[134px]"
       >
-        <h2 className="font-display-tight text-[clamp(2.25rem,5.8vw,5.25rem)] leading-[0.9] tracking-[-0.03em] text-[#0A0A0A]">
+        <h2 className="font-display-tight text-[clamp(2rem,4.9vw,4.5rem)] leading-[0.9] tracking-[-0.03em] text-[#0A0A0A]">
           YOURS TO WEAR
         </h2>
 
-        <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-[#0A0A0A]/65 md:mt-3 md:text-[12px]">
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-[#0A0A0A]/65 md:mt-2.5 md:text-[12px]">
           <span className="flex items-center gap-1.5">
             <span
               className="h-2.5 w-2.5 rounded-full border border-[#0A0A0A]/20"
               style={{ backgroundColor: config.primaryColor }}
             />
-            <span>{editionName}</span>
+            <span>{activeShoe.name} · {editionName}</span>
           </span>
           <span aria-hidden="true" className="text-[#0A0A0A]/30">
             ·

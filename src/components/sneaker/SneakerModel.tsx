@@ -10,6 +10,7 @@ import {
   resolveSneakerPalette,
   type SneakerConfig,
 } from '../../data/presets';
+import { getShoeModelById } from '../../data/shoes';
 
 export const SNEAKER_VIEWBOX = { width: 820, height: 440 } as const;
 
@@ -51,7 +52,15 @@ export function SneakerModel({
   );
 
   const p = useMemo(() => resolveSneakerPalette(config), [config]);
+  const shoeSpec = useMemo(
+    () => getShoeModelById(config.modelId),
+    [config.modelId]
+  );
+  const silhouette = shoeSpec.silhouette;
   const isCobaltKnit = config.upperMaterial === 'cobalt-knit';
+  const isTerra = silhouette === 'terra';
+  const isStride = silhouette === 'stride';
+  const isPulse = silhouette === 'pulse';
 
   // Sync numeric props into MotionValues so both 60fps scroll MotionValues
   // and static/reactive CartDrawer thumbnail props work with zero hook violations.
@@ -133,7 +142,7 @@ export function SneakerModel({
       viewBox={`0 0 ${SNEAKER_VIEWBOX.width} ${SNEAKER_VIEWBOX.height}`}
       className={`block select-none overflow-visible ${className}`}
       role="img"
-      aria-label={`POLAR AIR-01 sneaker in ${config.energyName}, ${
+      aria-label={`${shoeSpec.name} sneaker in ${config.energyName}, ${
         isCobaltKnit ? 'Cobalt Knit' : 'White Mesh'
       }`}
     >
@@ -414,8 +423,23 @@ export function SneakerModel({
 
       {/* =================================================================
           LAYER 1: SEGMENTED TRACTION RUBBER OUTSOLE (Fans apart on explode)
+          Silhouette-aware vertical profile: chunky Terra lugs, flat Stride cupsole
           ================================================================= */}
-      <g data-layer="outsole">
+      <g
+        data-layer="outsole"
+        data-silhouette={silhouette}
+        style={{
+          transform: isTerra
+            ? 'translateY(8px) scaleY(1.38)'
+            : isStride
+              ? 'translateY(-4px) scaleY(0.76)'
+              : isPulse
+                ? 'translateY(2px) scaleY(0.88)'
+                : undefined,
+          transformOrigin: '410px 330px',
+          transition: 'transform 340ms cubic-bezier(0.22, 1, 0.36, 1)',
+        }}
+      >
         {/* Pod 1: Heel Beveled Crash Pad */}
         <motion.g
           style={{
@@ -570,7 +594,11 @@ export function SneakerModel({
           ================================================================= */}
       <motion.g
         data-layer="midsole"
-        style={{ y: midsoleY }}
+        style={{
+          y: midsoleY,
+          scaleY: isTerra ? 1.18 : isStride ? 0.78 : isPulse ? 0.94 : 1,
+          transformOrigin: '410px 286px',
+        }}
         filter={compact ? undefined : `url(#${id('soft-drop')})`}
       >
         {/* Main sculpted dual-density midsole silhouette */}
@@ -635,7 +663,13 @@ export function SneakerModel({
           opacity={0.78}
           fontFamily="Inter, system-ui, sans-serif"
         >
-          ENERGY FOAM · AIR-01
+          {isTerra
+            ? 'TERRA LUG · VIBRA'
+            : isStride
+              ? 'COURT CUPSOLE'
+              : isPulse
+                ? 'PULSE AERO FOAM'
+                : 'ENERGY FOAM · AIR-01'}
         </text>
 
         {/* Secondary Responsive Forefoot Micro Air Window */}
@@ -770,6 +804,84 @@ export function SneakerModel({
         }}
         filter={compact ? undefined : `url(#${id('soft-drop')})`}
       >
+        {/* Extended Ribbed Sock-Knit Ankle Collar (Pulse Knit exclusive) */}
+        {isPulse && (
+          <g>
+            <path
+              d="M174 150 C176 112 188 86 218 82 C256 77 294 94 316 122 L326 150 C286 184 226 184 174 150 Z"
+              fill={`url(#${id('collar-grad')})`}
+              className={COLOR_TRANSITION}
+            />
+            {[194, 214, 234, 254, 274, 294].map((rx) => (
+              <path
+                key={rx}
+                d={`M${rx} 86 Q${rx - 4} 118 ${rx - 2} 152`}
+                fill="none"
+                stroke={p.upperDark}
+                strokeOpacity={0.28}
+                strokeWidth="1.2"
+                strokeLinecap="round"
+                className={COLOR_TRANSITION}
+              />
+            ))}
+            <path
+              d="M188 94 C222 82 266 86 304 108"
+              fill="none"
+              stroke={p.heelClip}
+              strokeWidth="4.2"
+              strokeLinecap="round"
+              opacity={0.9}
+              className={COLOR_TRANSITION}
+            />
+          </g>
+        )}
+
+        {/* Terra Max Heavy Rugged Heel Strap & Aggressive Lug Teeth */}
+        {isTerra && (
+          <g>
+            <path
+              d="M150 156 L132 110 C130 102 140 96 148 102 L176 146"
+              fill="none"
+              stroke={p.heelClip}
+              strokeWidth="12"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className={COLOR_TRANSITION}
+            />
+            <path
+              d="M150 156 L132 110"
+              stroke="#FFFFFF"
+              strokeWidth="1.6"
+              strokeDasharray="4 4"
+              opacity={0.55}
+            />
+          </g>
+        )}
+
+        {/* Stride Low Clean Court Side Wing Stitch Accent */}
+        {isStride && (
+          <g>
+            <path
+              d="M212 246 L526 246 C552 246 574 238 594 226"
+              fill="none"
+              stroke={p.heelClip}
+              strokeWidth="4.5"
+              strokeLinecap="round"
+              opacity={0.85}
+              className={COLOR_TRANSITION}
+            />
+            <path
+              d="M220 255 L520 255"
+              fill="none"
+              stroke={p.upperDark}
+              strokeOpacity={0.3}
+              strokeWidth="1"
+              strokeDasharray="3 3"
+              className={COLOR_TRANSITION}
+            />
+          </g>
+        )}
+
         {/* Woven Rear Pull Loop (behind collar rim) */}
         <path
           d="M162 152 C148 134 148 124 162 126 C174 128 180 139 180 150"

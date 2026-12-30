@@ -19,6 +19,7 @@ export function BuiltForMovementBackdrop({
 }: {
   scrollYProgress: MotionValue<number>;
 }) {
+  const { activeShoe } = useConfigurator();
   const prefersReducedMotion = useReducedMotion();
 
   // Subtle monumental ghost mark in studio hero chapter
@@ -48,8 +49,8 @@ export function BuiltForMovementBackdrop({
         style={{ opacity: heroGhostOpacity, y: heroGhostY }}
         className="absolute inset-0 flex items-center justify-center will-change-transform"
       >
-        <span className="font-display-tight whitespace-nowrap text-[clamp(7rem,26vw,25rem)] leading-none tracking-[-0.05em] text-[#0A0A0A]">
-          AIR-01
+        <span className="font-display-tight whitespace-nowrap text-[clamp(5.2rem,22vw,23rem)] leading-none tracking-[-0.05em] text-[#0A0A0A]">
+          {activeShoe.shortName.toUpperCase()}
         </span>
       </motion.div>
 
@@ -84,7 +85,7 @@ export function HeroBuiltForMovement({
   isHeroActive = true,
   isMovementActive = true,
 }: HeroBuiltForMovementProps) {
-  const { config, setUpperMaterial } = useConfigurator();
+  const { config, activeShoe, setUpperMaterial } = useConfigurator();
   const prefersReducedMotion = useReducedMotion();
 
   // Chapter 1: Hero captions & scroll cue
@@ -173,7 +174,7 @@ export function HeroBuiltForMovement({
       <section
         aria-label="Hero — Anatomy of Motion"
         aria-hidden={!isHeroActive}
-        className="pointer-events-none absolute inset-0 flex flex-col justify-between px-6 pb-9 pt-20 md:px-12 md:pb-12 md:pt-24"
+        className="pointer-events-none absolute inset-0 flex flex-col justify-between px-6 pb-9 pt-[132px] md:px-12 md:pb-12 md:pt-[140px]"
       >
         <motion.div
           style={{ opacity: heroOpacity, y: heroY }}
@@ -182,19 +183,19 @@ export function HeroBuiltForMovement({
           <div className="mb-2 flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-[#FF6A00]" />
             <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0A0A0A]">
-              POLAR AIR-01
+              {activeShoe.name}
             </span>
           </div>
           <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-[#0A0A0A]/55">
-            ANATOMY OF MOTION
+            {activeShoe.tagline} · ${activeShoe.price.toFixed(2)}
           </p>
 
           {/* Subtle side studio metadata */}
           <div className="hidden w-full items-center justify-between md:flex">
-            <span className="absolute left-12 top-24 text-[10px] font-medium uppercase tracking-[0.18em] text-[#0A0A0A]/45 tabular-nums">
-              DROP 01 / 2026
+            <span className="absolute left-12 top-[138px] text-[10px] font-medium uppercase tracking-[0.18em] text-[#0A0A0A]/45 tabular-nums">
+              {activeShoe.badge} / 2026
             </span>
-            <span className="absolute right-12 top-24 text-[10px] font-medium uppercase tracking-[0.18em] text-[#0A0A0A]/45 tabular-nums">
+            <span className="absolute right-12 top-[138px] text-[10px] font-medium uppercase tracking-[0.18em] text-[#0A0A0A]/45 tabular-nums">
               EXPLODED STUDY
             </span>
           </div>
@@ -227,7 +228,7 @@ export function HeroBuiltForMovement({
         {/* Desktop left technical callout: Material Specs + Interactive Upper Swatches */}
         <motion.div
           style={{ opacity: movementOpacity, x: movementLeftX }}
-          className="absolute left-5 top-[78px] max-w-[230px] will-change-transform sm:left-8 lg:left-12 lg:top-[22%] lg:max-w-[240px]"
+          className="absolute left-5 top-[134px] max-w-[230px] will-change-transform sm:left-8 lg:left-12 lg:top-[24%] lg:max-w-[240px]"
         >
           <div className="flex items-center gap-2">
             <span className="h-px w-4 bg-[#FF6A00]" />
@@ -258,7 +259,7 @@ export function HeroBuiltForMovement({
               Dual-density air cushioning tuned with pressurized heel pillars for explosive rebound.
             </p>
             <span className="mt-2.5 text-[10px] font-medium uppercase tracking-[0.18em] text-white/60 tabular-nums">
-              28 PSI · 84% RETURN
+              {activeShoe.stats.cushion}
             </span>
           </div>
         </motion.div>
@@ -276,7 +277,7 @@ export function HeroBuiltForMovement({
               Energy Foam
             </span>
             <span className="mt-0.5 block text-[10px] font-medium text-white/65 tabular-nums">
-              28 PSI · 84%
+              {activeShoe.stats.weight} · {activeShoe.stats.drop}
             </span>
           </div>
         </motion.div>
@@ -287,9 +288,9 @@ export function HeroBuiltForMovement({
           className="absolute bottom-7 left-5 hidden items-center gap-4 border-l-2 border-[#FF6A00] pl-3.5 lg:bottom-9 lg:left-12 lg:flex lg:gap-6"
         >
           {[
-            { value: '248G', label: 'WEIGHT' },
-            { value: '8MM', label: 'DROP' },
-            { value: '36MM', label: 'STACK' },
+            { value: activeShoe.stats.weight, label: 'WEIGHT' },
+            { value: activeShoe.stats.drop, label: 'DROP' },
+            { value: activeShoe.stats.stack, label: 'STACK' },
           ].map((stat) => (
             <div key={stat.label} className="flex flex-col">
               <span className="text-[12px] font-semibold tracking-[0.06em] text-white tabular-nums md:text-[13px]">

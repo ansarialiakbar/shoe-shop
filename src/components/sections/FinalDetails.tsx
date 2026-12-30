@@ -59,7 +59,7 @@ export function FinalDetails({
       {/* Top-left: Monumental jet-black headline */}
       <motion.div
         style={{ opacity, x: titleX, y: titleY }}
-        className="absolute left-5 top-[78px] will-change-transform sm:left-8 lg:left-12 lg:top-24"
+        className="absolute left-5 top-[134px] will-change-transform sm:left-8 lg:left-12 lg:top-[136px]"
       >
         <h2 className="font-display-tight text-[clamp(2.25rem,6.3vw,5.85rem)] leading-[0.88] tracking-[-0.03em] text-[#0A0A0A]">
           <span className="block">THE FINAL</span>
@@ -110,7 +110,7 @@ export function FinalDetails({
       {/* Desktop Right Side: Floating frosted-white 2x4 SwatchGrid card */}
       <motion.div
         style={{ opacity, x: rightX }}
-        className={`absolute right-12 top-[38%] hidden -translate-y-1/2 will-change-transform lg:block ${interactiveClass}`}
+        className={`absolute right-12 top-[44%] hidden -translate-y-1/2 will-change-transform lg:block ${interactiveClass}`}
       >
         <SwatchGrid
           activeHex={config.detailColor}

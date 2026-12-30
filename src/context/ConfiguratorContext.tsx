@@ -4,11 +4,11 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
 import {
-  BASE_PRICE,
   CHAPTERS,
   DEFAULT_CONFIG,
   ENERGY_PRESETS,
@@ -24,29 +24,57 @@ import {
   type SneakerConfig,
   type UpperMaterialId,
 } from '../data/presets';
+import {
+  getShoeModelById,
+  type ShoeModelId,
+  type ShoeModelSpec,
+} from '../data/shoes';
 
 const STORAGE_KEY_LOOK = 'polar_saved_look_v1';
 const STORAGE_KEY_CART = 'polar_cart_v1';
 
+export interface FlyingShoeEvent {
+  id: string;
+  config: SneakerConfig;
+  modelName: string;
+  startX: number;
+  startY: number;
+  startWidth: number;
+  targetX: number;
+  targetY: number;
+}
+
+export interface AddToBagOptions {
+  originRect?: DOMRect | { left: number; top: number; width: number; height: number } | null;
+  modelId?: ShoeModelId;
+  useModelDefaults?: boolean;
+  openDrawer?: boolean;
+}
+
 interface ConfiguratorContextValue {
   config: SneakerConfig;
+  activeShoe: ShoeModelSpec;
   editionName: string;
   activeChapter: ChapterId;
   activeChapterMeta: ChapterMeta;
   scrollProgress: number;
   cart: CartItem[];
   cartCount: number;
+  visibleCartCount: number;
   cartSubtotal: number;
   isCartOpen: boolean;
   isSearchOpen: boolean;
   isInspectLayers: boolean;
   colorChangeCount: number;
+  bagPulseCount: number;
+  flyingShoes: FlyingShoeEvent[];
   toastMessage: string | null;
   hasSavedLook: boolean;
   selectedHue: number;
 
   setActiveChapter: (chapter: ChapterId) => void;
   setScrollProgress: (value: number) => void;
+  selectShoeModel: (modelId: ShoeModelId) => void;
   setUpperMaterial: (material: UpperMaterialId) => void;
   selectEnergyPreset: (presetId: Exclude<EnergyPresetId, 'custom'>) => void;
   setCustomHue: (hue: number) => void;
@@ -62,7 +90,8 @@ interface ConfiguratorContextValue {
   setInspectLayers: (open: boolean) => void;
   resetConfig: () => void;
 
-  addToBag: () => void;
+  addToBag: (options?: AddToBagOptions) => void;
+  completeFlyingShoe: (id: string) => void;
   updateCartQuantity: (id: string, delta: number) => void;
   removeFromCart: (id: string) => void;
   clearCart: () => void;
@@ -80,9 +109,11 @@ function loadStoredConfig(): SneakerConfig {
     const raw = window.localStorage.getItem(STORAGE_KEY_LOOK);
     if (!raw) return DEFAULT_CONFIG;
     const parsed = JSON.parse(raw) as Partial<SneakerConfig>;
+    const model = getShoeModelById(parsed.modelId);
     return {
       ...DEFAULT_CONFIG,
       ...parsed,
+      modelId: model.id,
       heelStamp: sanitizeHeelStamp(parsed.heelStamp ?? ''),
     };
   } catch {
@@ -94,11 +125,85 @@ function loadStoredCart(): CartItem[] {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY_CART);
     if (!raw) return [];
-    const parsed = JSON.parse(raw) as CartItem[];
-    return Array.isArray(parsed) ? parsed : [];
+    const parsed = JSON.parse(raw) as Partial<CartItem>[];
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((item): item is Partial<CartItem> & { id: string; config: SneakerConfig } =>
+        Boolean(item && item.id && item.config)
+      )
+      .map((item) => {
+        const model = getShoeModelById(item.modelId ?? item.config.modelId);
+        return {
+          id: item.id,
+          modelId: model.id,
+          modelName: item.modelName ?? model.name,
+          config: { ...DEFAULT_CONFIG, ...item.config, modelId: model.id },
+          unitPrice: typeof item.unitPrice === 'number' ? item.unitPrice : model.price,
+          quantity: typeof item.quantity === 'number' ? item.quantity : 1,
+          addedAt: typeof item.addedAt === 'number' ? item.addedAt : Date.now(),
+        };
+      });
   } catch {
     return [];
   }
+}
+
+function buildOriginCoords(
+  originRect: AddToBagOptions['originRect']
+): { startX: number; startY: number; startWidth: number } {
+  if (originRect && originRect.width > 0) {
+    return {
+      startX: originRect.left + originRect.width / 2,
+      startY: originRect.top + originRect.height / 2,
+      startWidth: Math.min(240, Math.max(96, originRect.width * 0.92)),
+    };
+  }
+
+  // Fallback to central sneaker stage origin so the drop always sweeps top-to-bottom
+  const stageEl = document.querySelector('[data-sneaker-origin]');
+  if (stageEl) {
+    const rect = stageEl.getBoundingClientRect();
+    return {
+      startX: rect.left + rect.width / 2,
+      startY: rect.top + rect.height * 0.44,
+      startWidth: Math.min(230, Math.max(130, rect.width * 0.44)),
+    };
+  }
+
+  return {
+    startX: window.innerWidth / 2,
+    startY: window.innerHeight * 0.36,
+    startWidth: 180,
+  };
+}
+
+function getBagTargetCoords(): { targetX: number; targetY: number } {
+  const floatingBag = document.querySelector('[data-bag-target="floating"]');
+  if (floatingBag) {
+    const rect = floatingBag.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      return {
+        targetX: rect.left + rect.width / 2,
+        targetY: rect.top + rect.height / 2,
+      };
+    }
+  }
+
+  const headerBag = document.querySelector('[data-bag-target="header"]');
+  if (headerBag) {
+    const rect = headerBag.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      return {
+        targetX: rect.left + rect.width / 2,
+        targetY: rect.top + rect.height / 2,
+      };
+    }
+  }
+
+  return {
+    targetX: window.innerWidth - 52,
+    targetY: window.innerHeight - 44,
+  };
 }
 
 export function ConfiguratorProvider({ children }: { children: ReactNode }) {
@@ -110,8 +215,12 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
   const [isSearchOpen, setSearchOpen] = useState(false);
   const [isInspectLayers, setInspectLayers] = useState(false);
   const [colorChangeCount, setColorChangeCount] = useState(0);
+  const [bagPulseCount, setBagPulseCount] = useState(0);
+  const [flyingShoes, setFlyingShoes] = useState<FlyingShoeEvent[]>([]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [selectedHue, setSelectedHue] = useState(218);
+  const flySeqRef = useRef(0);
+
   const [hasSavedLook, setHasSavedLook] = useState<boolean>(() => {
     try {
       return Boolean(window.localStorage.getItem(STORAGE_KEY_LOOK));
@@ -137,6 +246,35 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
   }, []);
+
+  const activeShoe = useMemo(
+    () => getShoeModelById(config.modelId),
+    [config.modelId]
+  );
+
+  const selectShoeModel = useCallback(
+    (modelId: ShoeModelId) => {
+      const model = getShoeModelById(modelId);
+      const hueMap: Record<EnergyPresetId, number> = {
+        cobalt: 218,
+        orange: 25,
+        charcoal: 225,
+        custom: 218,
+      };
+      setSelectedHue(hueMap[model.defaultStyle.energyPresetId]);
+      setConfig((prev) => ({
+        ...prev,
+        ...model.defaultStyle,
+        modelId: model.id,
+        selectedSize: prev.selectedSize,
+        heelStamp: prev.heelStamp,
+        detailTarget: prev.detailTarget,
+      }));
+      setColorChangeCount((c) => c + 1);
+      showToast(`${model.name} · $${model.price.toFixed(2)}`);
+    },
+    [showToast]
+  );
 
   const setUpperMaterial = useCallback(
     (material: UpperMaterialId) => {
@@ -270,51 +408,116 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
     try {
       window.localStorage.setItem(STORAGE_KEY_LOOK, JSON.stringify(config));
       setHasSavedLook(true);
-      showToast(`Saved "${editionName}"`);
+      showToast(`Saved ${activeShoe.shortName} · "${editionName}"`);
     } catch {
       showToast('Look ready for checkout');
     }
-  }, [config, editionName, showToast]);
+  }, [activeShoe.shortName, config, editionName, showToast]);
 
-  const addToBag = useCallback(() => {
-    const signature = [
-      editionName,
-      config.upperMaterial,
-      config.primaryColor,
-      config.mudguardColor,
-      config.laceColor,
-      config.outsoleColor,
-      config.selectedSize,
-      config.heelStamp,
-      config.accentIntensity,
-      config.textureSheen,
-      config.detailContrast,
-      config.finishGloss,
-    ].join('|');
-
-    setCart((prev) => {
-      const existing = prev.find((item) => item.id === signature);
-      if (existing) {
-        return prev.map((item) =>
-          item.id === signature
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        );
-      }
-      return [
-        {
-          id: signature,
-          config: { ...config },
-          unitPrice: BASE_PRICE,
-          quantity: 1,
-          addedAt: Date.now(),
-        },
-        ...prev,
-      ];
+  const completeFlyingShoe = useCallback((id: string) => {
+    let landedModelName = '';
+    setFlyingShoes((prev) => {
+      const found = prev.find((item) => item.id === id);
+      if (found) landedModelName = found.modelName;
+      return prev.filter((item) => item.id !== id);
     });
-    setCartOpen(true);
-    showToast(`Added ${editionName} (${config.selectedSize}) to bag`);
-  }, [config, editionName, showToast]);
+    setBagPulseCount((c) => c + 1);
+    if (landedModelName) {
+      showToast(`Added to bag · ${landedModelName}`);
+    }
+  }, [showToast]);
+
+  const addToBag = useCallback(
+    (options?: AddToBagOptions) => {
+      const targetModel = getShoeModelById(options?.modelId ?? config.modelId);
+      const itemConfig: SneakerConfig = options?.useModelDefaults
+        ? {
+            ...DEFAULT_CONFIG,
+            ...targetModel.defaultStyle,
+            modelId: targetModel.id,
+            selectedSize: config.selectedSize,
+            heelStamp: config.heelStamp,
+          }
+        : {
+            ...config,
+            modelId: targetModel.id,
+          };
+
+      const itemEdition = computeEditionName(itemConfig);
+      const signature = [
+        targetModel.id,
+        itemEdition,
+        itemConfig.upperMaterial,
+        itemConfig.primaryColor,
+        itemConfig.mudguardColor,
+        itemConfig.laceColor,
+        itemConfig.outsoleColor,
+        itemConfig.selectedSize,
+        itemConfig.heelStamp,
+        itemConfig.accentIntensity,
+        itemConfig.textureSheen,
+        itemConfig.detailContrast,
+        itemConfig.finishGloss,
+      ].join('|');
+
+      // Add immediately so cart state is always consistent even on rapid clicks / reload
+      setCart((prev) => {
+        const existing = prev.find((item) => item.id === signature);
+        if (existing) {
+          return prev.map((item) =>
+            item.id === signature
+              ? { ...item, quantity: item.quantity + 1 }
+              : item
+          );
+        }
+        return [
+          {
+            id: signature,
+            modelId: targetModel.id,
+            modelName: targetModel.name,
+            config: itemConfig,
+            unitPrice: targetModel.price,
+            quantity: 1,
+            addedAt: Date.now(),
+          },
+          ...prev,
+        ];
+      });
+
+      const reducedMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (reducedMotion) {
+        setBagPulseCount((c) => c + 1);
+        showToast(`Added to bag · ${targetModel.name}`);
+      } else {
+        const origin = buildOriginCoords(options?.originRect);
+        const target = getBagTargetCoords();
+        flySeqRef.current += 1;
+        const flyId = `fly-${Date.now()}-${flySeqRef.current}`;
+
+        setFlyingShoes((prev) => [
+          ...prev,
+          {
+            id: flyId,
+            config: itemConfig,
+            modelName: targetModel.name,
+            startX: origin.startX,
+            startY: origin.startY,
+            startWidth: origin.startWidth,
+            targetX: target.targetX,
+            targetY: target.targetY,
+          },
+        ]);
+      }
+
+      if (options?.openDrawer) {
+        setCartOpen(true);
+      }
+    },
+    [config, showToast]
+  );
 
   const updateCartQuantity = useCallback((id: string, delta: number) => {
     setCart((prev) =>
@@ -353,6 +556,9 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
     [cart]
   );
 
+  // Badge increments the instant each flying shoe arrives in the bag
+  const visibleCartCount = Math.max(0, cartCount - flyingShoes.length);
+
   const cartSubtotal = useMemo(
     () => cart.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0),
     [cart]
@@ -361,22 +567,27 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
   const value = useMemo<ConfiguratorContextValue>(
     () => ({
       config,
+      activeShoe,
       editionName,
       activeChapter,
       activeChapterMeta,
       scrollProgress,
       cart,
       cartCount,
+      visibleCartCount,
       cartSubtotal,
       isCartOpen,
       isSearchOpen,
       isInspectLayers,
       colorChangeCount,
+      bagPulseCount,
+      flyingShoes,
       toastMessage,
       hasSavedLook,
       selectedHue,
       setActiveChapter,
       setScrollProgress,
+      selectShoeModel,
       setUpperMaterial,
       selectEnergyPreset,
       setCustomHue,
@@ -389,6 +600,7 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
       setInspectLayers,
       resetConfig,
       addToBag,
+      completeFlyingShoe,
       updateCartQuantity,
       removeFromCart,
       clearCart,
@@ -400,20 +612,25 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
     }),
     [
       config,
+      activeShoe,
       editionName,
       activeChapter,
       activeChapterMeta,
       scrollProgress,
       cart,
       cartCount,
+      visibleCartCount,
       cartSubtotal,
       isCartOpen,
       isSearchOpen,
       isInspectLayers,
       colorChangeCount,
+      bagPulseCount,
+      flyingShoes,
       toastMessage,
       hasSavedLook,
       selectedHue,
+      selectShoeModel,
       setUpperMaterial,
       selectEnergyPreset,
       setCustomHue,
@@ -425,6 +642,7 @@ export function ConfiguratorProvider({ children }: { children: ReactNode }) {
       toggleInspectLayers,
       resetConfig,
       addToBag,
+      completeFlyingShoe,
       updateCartQuantity,
       removeFromCart,
       clearCart,

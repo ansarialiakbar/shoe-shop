@@ -12,6 +12,8 @@ import { CHAPTERS, type ChapterId } from './data/presets';
 import Navbar from './components/layout/Navbar';
 import CartDrawer from './components/layout/CartDrawer';
 import FloatingPill from './components/layout/FloatingPill';
+import { ShoeCollectionBar } from './components/controls/ShoeCollectionBar';
+import { FlyingShoeAnimation } from './components/sneaker/FlyingShoeAnimation';
 import { SneakerStage } from './components/sneaker/SneakerStage';
 import {
   BuiltForMovementBackdrop,
@@ -120,6 +122,9 @@ function PolarExperience() {
     <div className="relative min-h-screen w-full bg-[#ECECEE] text-[#0A0A0A]">
       {/* Fixed Global Chrome */}
       <Navbar />
+
+      {/* Minimal Multi-Shoe Collection Lineup Rail */}
+      <ShoeCollectionBar />
 
       {/* Seamless 620dvh Scroll Storytelling Track */}
       <main ref={trackRef} className="polar-track-h relative w-full">
@@ -239,8 +244,11 @@ function PolarExperience() {
         </div>
       </main>
 
-      {/* Persistent Bottom-Right Utility Pill + Toast Notifications */}
+      {/* Persistent Bottom-Right Utility Pill + Floating Bag Target + Toasts */}
       <FloatingPill />
+
+      {/* Top-to-Bottom Flying Shoe Drop-Into-Bag Queue */}
+      <FlyingShoeAnimation />
 
       {/* Slide-Over Shopping Bag Drawer */}
       <CartDrawer />

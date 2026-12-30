@@ -193,7 +193,7 @@ export default function CartDrawer() {
                                   style={{ backgroundColor: item.config.primaryColor }}
                                 />
                                 <span className="truncate font-semibold">
-                                  {itemEdition}
+                                  {item.modelName} · {itemEdition}
                                 </span>
                                 {stamp && (
                                   <span className="shrink-0 rounded bg-[#0A0A0A] px-1.5 py-0.5 text-[9px] font-bold tracking-[0.12em] text-white">
@@ -306,6 +306,9 @@ export default function CartDrawer() {
                               <div>
                                 <div className="flex items-start justify-between gap-2">
                                   <div className="min-w-0">
+                                    <p className="truncate text-[10px] font-bold uppercase tracking-[0.12em] text-black/48">
+                                      {item.modelName}
+                                    </p>
                                     <h3 className="truncate text-[13.5px] font-bold tracking-[-0.01em]">
                                       {itemEdition}
                                     </h3>

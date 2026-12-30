@@ -4,6 +4,7 @@ import {
   getSizeConversion,
   type SneakerConfig,
 } from '../../data/presets';
+import { getShoeModelById } from '../../data/shoes';
 
 export interface ShoeBoxProps {
   config: SneakerConfig;
@@ -194,6 +195,7 @@ export function ShoeBoxFront({ config, className = '' }: ShoeBoxProps) {
   const rawId = useId();
   const id = useMemo(() => `boxf-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`, [rawId]);
   const conv = getSizeConversion(config.selectedSize);
+  const shoeModel = getShoeModelById(config.modelId);
   const editionName = computeEditionName(config);
   const labelTitle = editionName.toUpperCase();
   const stamp = config.heelStamp?.trim().toUpperCase().slice(0, 3) ?? '';
@@ -372,7 +374,9 @@ export function ShoeBoxFront({ config, className = '' }: ShoeBoxProps) {
           fontFamily="Inter, system-ui, sans-serif"
           transform="rotate(0.75 342 322)"
         >
-          {stamp ? `AIR-01 · STAMP ${stamp}` : 'AIR-01 · STUDIO EDITION'}
+          {stamp
+            ? `${shoeModel.shortName.toUpperCase()} · STAMP ${stamp}`
+            : `${shoeModel.shortName.toUpperCase()} · STUDIO EDITION`}
         </text>
         {stamp && (
           <g transform="rotate(0.75 342 238)">
@@ -432,13 +436,13 @@ export function ShoeBoxFront({ config, className = '' }: ShoeBoxProps) {
         <text
           x="8"
           y="15"
-          fontSize="8.8"
+          fontSize="8.2"
           fontWeight="900"
-          letterSpacing="0.8"
+          letterSpacing="0.6"
           fill="#0A0A0A"
           fontFamily='"Inter Tight", Inter, system-ui, sans-serif'
         >
-          POLAR AIR-01
+          {shoeModel.boxTitle}
         </text>
         {/* Dynamic colorway accent dot */}
         <circle cx="90" cy="11.5" r="3.8" fill={config.primaryColor} stroke="#0A0A0A" strokeOpacity={0.2} strokeWidth="0.7" />

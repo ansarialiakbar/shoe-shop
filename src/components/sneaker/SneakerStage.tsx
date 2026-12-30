@@ -299,6 +299,7 @@ export function SneakerStage({ scrollYProgress, glbUrl }: SneakerStageProps) {
         {/* Centerpiece Sneaker (z-10, between ShoeBoxBack and ShoeBoxFront) */}
         <motion.div
           className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center will-change-transform"
+          data-sneaker-origin="stage"
           data-glb-slot={glbUrl ? 'active' : 'vector-fallback'}
           style={{
             x: sneakerXPercent,

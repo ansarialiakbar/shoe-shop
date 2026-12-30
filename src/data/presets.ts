@@ -1,3 +1,5 @@
+import type { ShoeModelId } from './shoes';
+
 export type UpperMaterialId = 'white-mesh' | 'cobalt-knit';
 
 export type EnergyPresetId = 'cobalt' | 'orange' | 'charcoal' | 'custom';
@@ -38,6 +40,7 @@ export interface DetailSwatch {
 }
 
 export interface SneakerConfig {
+  modelId: ShoeModelId;
   upperMaterial: UpperMaterialId;
   energyPresetId: EnergyPresetId;
   energyName: string;
@@ -59,6 +62,8 @@ export interface SneakerConfig {
 
 export interface CartItem {
   id: string;
+  modelId: ShoeModelId;
+  modelName: string;
   config: SneakerConfig;
   unitPrice: number;
   quantity: number;
@@ -224,6 +229,7 @@ export const CHAPTERS: ChapterMeta[] = [
 ];
 
 export const DEFAULT_CONFIG: SneakerConfig = {
+  modelId: 'aero-01',
   upperMaterial: 'white-mesh',
   energyPresetId: 'custom',
   energyName: 'Electric Energy',

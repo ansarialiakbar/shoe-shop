@@ -14,6 +14,7 @@ import {
   MATERIAL_SWATCHES,
   type ChapterId,
 } from '../../data/presets';
+import { SHOE_CATALOG } from '../../data/shoes';
 
 const NAV_SURFACE: Record<
   ChapterId,
@@ -53,7 +54,7 @@ const NAV_SURFACE: Record<
 
 type SearchResultItem = {
   key: string;
-  group: 'Chapters' | 'Materials' | 'Energy Presets';
+  group: 'Models' | 'Chapters' | 'Materials' | 'Energy Presets';
   label: string;
   meta: string;
   swatchHex: string;
@@ -68,10 +69,12 @@ export default function Navbar() {
     config,
     activeChapter,
     activeChapterMeta,
-    cartCount,
+    visibleCartCount,
+    bagPulseCount,
     isSearchOpen,
     setCartOpen,
     setSearchOpen,
+    selectShoeModel,
     setUpperMaterial,
     selectEnergyPreset,
     showToast,
@@ -157,13 +160,30 @@ export default function Navbar() {
       },
     }));
 
-    return [...chapters, ...materials, ...presets];
+    const models: SearchResultItem[] = SHOE_CATALOG.map((shoe) => ({
+      key: `model-${shoe.id}`,
+      group: 'Models',
+      label: shoe.name,
+      meta: `${shoe.tagline} · $${shoe.price.toFixed(2)}`,
+      swatchHex: shoe.defaultStyle.primaryColor,
+      badge: shoe.badge,
+      active: config.modelId === shoe.id,
+      actionLabel: 'Switch',
+      onSelect: () => {
+        selectShoeModel(shoe.id);
+        setSearchOpen(false);
+      },
+    }));
+
+    return [...models, ...chapters, ...materials, ...presets];
   }, [
     activeChapter,
     config.energyPresetId,
+    config.modelId,
     config.upperMaterial,
     scrollToChapter,
     selectEnergyPreset,
+    selectShoeModel,
     setSearchOpen,
     setUpperMaterial,
     showToast,
@@ -275,10 +295,17 @@ export default function Navbar() {
               <Search className="h-[17px] w-[17px]" strokeWidth={1.75} />
             </button>
 
-            <button
+            <motion.button
               type="button"
+              data-bag-target="header"
+              key={`header-bag-${bagPulseCount}`}
+              initial={bagPulseCount > 0 ? { scale: 1 } : false}
+              animate={
+                bagPulseCount > 0 ? { scale: [1, 1.35, 0.92, 1] } : undefined
+              }
+              transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
               onClick={() => setCartOpen(true)}
-              aria-label={`Open shopping bag${cartCount > 0 ? `, ${cartCount} item${cartCount === 1 ? '' : 's'}` : ''}`}
+              aria-label={`Open shopping bag${visibleCartCount > 0 ? `, ${visibleCartCount} item${visibleCartCount === 1 ? '' : 's'}` : ''}`}
               className="relative flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-1 focus-visible:ring-current"
               onMouseEnter={(e) => {
                 e.currentTarget.style.backgroundColor = surface.hoverBg;
@@ -289,9 +316,9 @@ export default function Navbar() {
             >
               <ShoppingBag className="h-[17px] w-[17px]" strokeWidth={1.75} />
               <AnimatePresence mode="popLayout">
-                {cartCount > 0 && (
+                {visibleCartCount > 0 && (
                   <motion.span
-                    key={cartCount}
+                    key={visibleCartCount}
                     initial={{ scale: 0.5, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ scale: 0.5, opacity: 0 }}
@@ -302,11 +329,11 @@ export default function Navbar() {
                         : 'bg-[#0A0A0A] text-white'
                     }`}
                   >
-                    {cartCount > 99 ? '99+' : cartCount}
+                    {visibleCartCount > 99 ? '99+' : visibleCartCount}
                   </motion.span>
                 )}
               </AnimatePresence>
-            </button>
+            </motion.button>
           </nav>
         </div>
       </header>
